@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistencia a la Reunión Pro</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sistema de Pestañas */
+        .tab-bar {
+            display: flex;
+            background-color: var(--primary);
+            padding: 5px 10px 0 10px;
+            gap: 5px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #93c5fd;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--background);
+            color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 15px;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* Interfaz Moderna */
+        header {
+            background: var(--surface);
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 18px;
+            color: var(--primary);
+            margin-bottom: 8px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .meta-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 12px;
+            color: var(--text-light);
+            white-space: nowrap;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: var(--surface);
+            color: var(--text);
+            outline: none;
+        }
+
+        .day-label {
+            background-color: #eff6ff;
+            color: var(--primary-light);
+            padding: 6px;
+            border-radius: 8px;
+            font-weight: 700;
+            text-align: center;
+            flex: 0.4;
+            font-size: 12px;
+            border: 1px solid #dbeafe;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-success { background-color: var(--success); color: white; }
+        .btn-danger { background-color: var(--danger); color: white; }
+        .btn-secondary { background-color: #e2e8f0; color: var(--text); }
+
+        /* Contenedor de Tabla */
+        .table-container {
+            flex: 1;
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--text-light);
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+            padding: 10px;
+            font-size: 11px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+            z-index: 10;
+        }
+
+        td {
+            padding: 2px 6px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+
+        .row-input {
+            border: none;
+            padding: 6px;
+            background: transparent;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .row-input:focus {
+            background-color: #f0fdf4;
+            outline: none;
+        }
+
+        .total-box {
+            background: var(--surface);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .suggestions-list {
+            position: absolute;
+            top: 100%;
+            left: 6px;
+            right: 6px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            z-index: 100;
+            max-height: 140px;
+            overflow-y: auto;
+            list-style: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: none;
+        }
+
+        .suggestions-list li {
+            padding: 8px 10px;
+            cursor: pointer;
+            font-size: 13px;
+            border-bottom: 1px solid #f8fafc;
+        }
+
+        .suggestions-list li:hover { background-color: #f1f5f9; }
+
+        .section-box {
+            background: var(--surface);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('asistencia')">Asistencia</button>
+        <button class="tab-btn" onclick="switchTab('nombres')">Base de Nombres</button>
+        <button class="tab-btn" onclick="switchTab('historial')">Historial</button>
+    </div>
+
+    <div id="tab-asistencia" class="tab-content active">
+        <header>
+            <h1>Asistencia a la Reunión</h1>
+            <div class="meta-container">
+                <div class="meta-row">
+                    <div class="meta-item">
+                        <label>Fecha:</label>
+                        <input type="date" id="meeting-date" onchange="updateDayName(); loadDataByDate();">
+                    </div>
+                    <span id="day-name" class="day-label">Día</span>
+                </div>
+                <div class="meta-row">
+                    <div class="meta-item">
+                        <label>Tipo:</label>
+                        <select id="meeting-type" onchange="saveCurrentState()"></select>
+                    </div>
+                    <div style="display:flex; gap:4px;">
+                        <button class="btn btn-secondary" onclick="addMeetingType()">+</button>
+                        <button class="btn btn-secondary" onclick="deleteMeetingType()">-</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 70%;">Nombres</th>
+                        <th style="width: 30%;">Zoom</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
+            <div style="padding: 10px; text-align: center;">
+                <button class="btn btn-secondary" style="width: 100%; border: 1px dashed var(--primary-light);" onclick="addMultipleRows(10)">➕ Añadir 10 Filas Más</button>
+            </div>
+        </div>
+
+        <div class="total-box">
+            <span>Total Asistentes (Zoom):</span>
+            <span id="total-zoom" style="color: var(--primary); font-size: 20px;">0</span>
+        </div>
+
+        <div style="margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <button class="btn btn-success" onclick="exportToWhatsApp()">📤 Enviar WhatsApp</button>
+            <button class="btn btn-primary" onclick="saveCurrentState(true)">💾 Guardar Hoy</button>
+        </div>
+    </div>
+
+    <div id="tab-nombres" class="tab-content">
+        <div class="section-box" style="flex: 1; display: flex; flex-direction: column;">
+            <div class="section-title">Pegar o Editar Listado de Nombres</div>
+            <textarea id="bulk-names" style="flex: 1; resize: none; font-family: monospace;" placeholder="Escribe un nombre por línea..."></textarea>
+            <button class="btn btn-primary" style="margin-top: 10px;" onclick="saveBulkNames()">💾 Guardar Lista de Nombres</button>
+        </div>
+    </div>
+
+    <div id="tab-historial" class="tab-content" style="overflow-y: auto;">
+        <div class="section-box">
+            <div class="section-title">Registros Guardados Permanentemente</div>
+            <div id="history-list"></div>
+            <button class="btn btn-danger" style="margin-top: 15px; width: 100%;" onclick="clearAllHistory()">⚠️ Borrar Todo el Historial</button>
+        </div>
+    </div>
+
+    <script>
+        let meetingTypes = JSON.parse(localStorage.getItem('meetingTypes')) || [
+            "Reunión entre Semana", "Reunión fin de Semana", "Visita del S.C", "Asamblea C.", "Asamblea R.", "Reunión Especial"
+        ];
+        
+        let sugerenciasNombres = JSON.parse(localStorage.getItem('dbNombres')) || [
+            "Francisco Fernández", "Ana Martínez", "Antonio García"
+        ];
+
+        window.onload = function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('meeting-date').value = today;
+            updateDayName();
+            renderDropdown();
+            
+            document.getElementById('bulk-names').value = sugerenciasNombres.join('\n');
+
+            // Inicializar con 25 filas cómodas de inicio
+            addMultipleRows(25);
+            
+            loadDataByDate();
+            renderHistory();
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        function updateDayName() {
+            const dateInput = document.getElementById('meeting-date').value;
+            if (!dateInput) return;
+            const date = new Date(dateInput);
+            let nombreDia = new Intl.DateTimeFormat('es-ES', { weekday: 'long' }).format(date);
+            document.getElementById('day-name').innerText = nombreDia.charAt(0).toUpperCase() + nombreDia.slice(1);
+        }
+
+        function renderDropdown() {
+            const select = document.getElementById('meeting-type');
+            select.innerHTML = '';
+            meetingTypes.forEach(type => {
+                let option = document.createElement('option');
+                option.value = type; option.text = type;
+                select.appendChild(option);
+            });
+            localStorage.setItem('meetingTypes', JSON.stringify(meetingTypes));
+        }
+
+        function addMeetingType() {
+            let nuevo = prompt("Nuevo tipo de reunión:");
+            if (nuevo && nuevo.trim()) {
+                meetingTypes.push(nuevo.trim());
+                renderDropdown();
+                document.getElementById('meeting-type').value = nuevo.trim();
+                saveCurrentState();
+            }
+        }
+
+        function deleteMeetingType() {
+            const val = document.getElementById('meeting-type').value;
+            if (val && confirm(`¿Borrar "${val}"?`)) {
+                meetingTypes = meetingTypes.filter(t => t !== val);
+                renderDropdown();
+                saveCurrentState();
+            }
+        }
+
+        function addMultipleRows(count) {
+            for (let i = 0; i < count; i++) { createRow(); }
+        }
+
+        function createRow() {
+            const tbody = document.getElementById('table-body');
+            const tr = document.createElement('tr');
+
+            const tdName = document.createElement('td');
+            const inputName = document.createElement('input');
+            inputName.type = 'text'; inputName.className = 'row-input';
+            inputName.placeholder = '---';
+            
+            const ulSug = document.createElement('ul');
+            ulSug.className = 'suggestions-list';
+
+            inputName.oninput = function() {
+                const filter = inputName.value.toLowerCase();
+                ulSug.innerHTML = '';
+                if (!filter) { ulSug.style.display = 'none'; return; }
+
+                const filtrados = sugerenciasNombres.filter(n => n.toLowerCase().includes(filter));
+                if (filtrados.length > 0) {
+                    filtrados.forEach(nombre => {
+                        const li = document.createElement('li');
+                        li.innerText = nombre;
+                        li.onclick = function() {
+                            inputName.value = nombre;
+                            ulSug.style.display = 'none';
+                            saveCurrentState();
+                        };
+                        ulSug.appendChild(li);
+                    });
+                    ulSug.style.display = 'block';
+                } else { ulSug.style.display = 'none'; }
+                saveCurrentState();
+            };
+
+            inputName.onblur = function() { setTimeout(() => { ulSug.style.display = 'none'; }, 200); };
+
+            tdName.appendChild(inputName);
+            tdName.appendChild(ulSug);
+
+            const tdZoom = document.createElement('td');
+            const inputZoom = document.createElement('input');
+            inputZoom.type = 'number'; inputZoom.className = 'row-input';
+            inputZoom.placeholder = '0';
+            inputZoom.oninput = function() { calculateTotal(); saveCurrentState(); };
+
+            tdZoom.appendChild(inputZoom);
+            tr.appendChild(tdName); tr.appendChild(tdZoom);
+            tbody.appendChild(tr);
+        }
+
+        function calculateTotal() {
+            let total = 0;
+            document.querySelectorAll('#table-body tr').forEach(row => {
+                const val = parseInt(row.cells[1].querySelector('input').value);
+                if (!isNaN(val)) total += val;
+            });
+            document.getElementById('total-zoom').innerText = total;
+        }
+
+        function saveBulkNames() {
+            const text = document.getElementById('bulk-names').value;
+            sugerenciasNombres = text.split('\n').map(n => n.trim()).filter(n => n.length > 0);
+            localStorage.setItem('dbNombres', JSON.stringify(sugerenciasNombres));
+            alert("Base de nombres actualizada.");
+        }
+
+        function saveCurrentState(manual = false) {
+            const date = document.getElementById('meeting-date').value;
+            if (!date) return;
+
+            const rowsData = [];
+            document.querySelectorAll('#table-body tr').forEach(row => {
+                const name = row.cells[0].querySelector('input').value.trim();
+                const zoom = row.cells[1].querySelector('input').value.trim();
+                if (name || zoom) {
+                    rowsData.push({ name, zoom: zoom ? parseInt(zoom) : 0 });
+                }
+            });
+
+            const registro = {
+                type: document.getElementById('meeting-type').value,
+                total: parseInt(document.getElementById('total-zoom').innerText),
+                rows: rowsData
+            };
+
+            let historial = JSON.parse(localStorage.getItem('historialAsistencia')) || {};
+            historial[date] = registro;
+            localStorage.setItem('historialAsistencia', JSON.stringify(historial));
+            
+            renderHistory();
+            if (manual) alert("Guardado con éxito.");
+        }
+
+        function loadDataByDate() {
+            const date = document.getElementById('meeting-date').value;
+            let historial = JSON.parse(localStorage.getItem('historialAsistencia')) || {};
+            
+            // Limpiar las filas actuales
+            document.querySelectorAll('#table-body tr').forEach(row => {
+                row.cells[0].querySelector('input').value = '';
+                row.cells[1].querySelector('input').value = '';
+            });
+
+            if (historial[date]) {
+                const registro = historial[date];
+                document.getElementById('meeting-type').value = registro.type;
+                
+                // Asegurar que haya suficientes filas creadas si el registro tiene más de las iniciales
+                const filasActuales = document.querySelectorAll('#table-body tr').length;
+                if (registro.rows.length > filasActuales) {
+                    addMultipleRows(registro.rows.length - filasActuales);
+                }
+
+                const rows = document.querySelectorAll('#table-body tr');
+                registro.rows.forEach((data, index) => {
+                    if (rows[index]) {
+                        rows[index].cells[0].querySelector('input').value = data.name;
+                        rows[index].cells[1].querySelector('input').value = data.zoom > 0 ? data.zoom : '';
+                    }
+                });
+            }
+            calculateTotal();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-list');
+            container.innerHTML = '';
+            let historial = JSON.parse(localStorage.getItem('historialAsistencia')) || {};
+            
+            Object.keys(historial).sort().reverse().forEach(date => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.innerHTML = `
+                    <span><strong>${date}</strong> - ${historial[date].type}</span>
+                    <span style="color:var(--primary); font-weight:bold;">Total: ${historial[date].total}</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function clearAllHistory() {
+            if (confirm("¿Borrar todo el historial?")) {
+                localStorage.removeItem('historialAsistencia');
+                renderHistory();
+                loadDataByDate();
+            }
+        }
+
+        function exportToWhatsApp() {
+            const date = document.getElementById('meeting-date').value;
+            const dayName = document.getElementById('day-name').innerText;
+            const type = document.getElementById('meeting-type').value;
+            const total = document.getElementById('total-zoom').innerText;
+
+            let texto = `*📋 ASISTENCIA A LA REUNIÓN*\n`;
+            texto += `*Fecha:* ${dayName}, ${date}\n`;
+            texto += `*Tipo:* ${type}\n`;
+            texto += `=========================\n`;
+
+            let tieneDatos = false;
+            document.querySelectorAll('#table-body tr').forEach(row => {
+                const name = row.cells[0].querySelector('input').value.trim();
+                const zoom = row.cells[1].querySelector('input').value.trim() || "0";
+                if (name) {
+                    tieneDatos = true;
+                    texto += `• ${name}: ${zoom}\n`;
+                }
+            });
+
+            if (!tieneDatos) { texto += `Sin registros cargados\n`; }
+            texto += `=========================\n`;
+            texto += `*TOTAL ASISTENTES (ZOOM):* ${total}`;
+
+            const urlWhatsApp = `https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`;
+            window.open(urlWhatsApp, '_blank');
+        }
+    </script>
+</body>
+</html>
